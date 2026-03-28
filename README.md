@@ -31,7 +31,7 @@
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/VortexSpin.git
+git clone https://github.com/ChipaDevTeam/VortexSpin.git
 cd VortexSpin
 
 # 2. Install dependencies
