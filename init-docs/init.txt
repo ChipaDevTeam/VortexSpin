@@ -1,0 +1,152 @@
+let running = true;
+//let amount = 0.001;
+let payout = 0;
+
+function Plata(amount) {
+    var test = fetch("https://stake.com/_api/graphql", {
+        "headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9,zh-TW;q=0.8,zh-CN;q=0.7,zh;q=0.6",
+            "content-type": "application/json",
+            "priority": "u=1, i",
+            "sec-ch-ua": "\"Chromium\";v=\"128\", \"Not;A=Brand\";v=\"24\", \"Google Chrome\";v=\"128\"",
+            "sec-ch-ua-arch": "\"x86\"",
+            "sec-ch-ua-bitness": "\"64\"",
+            "sec-ch-ua-full-version": "\"128.0.6613.84\"",
+            "sec-ch-ua-full-version-list": "\"Chromium\";v=\"128.0.6613.84\", \"Not;A=Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"128.0.6613.84\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-model": "\"\"",
+            "sec-ch-ua-platform": "\"Linux\"",
+            "sec-ch-ua-platform-version": "\"5.15.0\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "same-origin",
+            "x-access-token": "",
+            "x-lockdown-token": "",
+            "cookie": "",
+            "Referer": "https://stake.com/casino/games/roulette",
+            "Referrer-Policy": "strict-origin-when-cross-origin"
+          },
+      "body": JSON.stringify({
+        "query": `
+          mutation RouletteBet($currency: CurrencyEnum!, $colors: [RouletteBetColorsInput!], $identifier: String!) {
+            rouletteBet(
+              currency: $currency,
+              colors: $colors,
+              identifier: $identifier
+            ) {
+              ...CasinoBet
+              state {
+                ...RouletteStateFragment
+              }
+            }
+          }
+          fragment CasinoBet on CasinoBet {
+            id
+            active
+            payoutMultiplier
+            amountMultiplier
+            amount
+            payout
+            updatedAt
+            currency
+            game
+            user {
+              id
+              name
+            }
+          }
+          fragment RouletteStateFragment on CasinoGameRoulette {
+            result
+            colors {
+              value
+            }
+            numbers {
+              value
+            }
+            parities {
+              value
+            }
+            ranges {
+              value
+            }
+            rows {
+              value
+            }
+          }
+        `,
+        "variables": {
+          "currency": "usdc",
+          "identifier": "HAF9RD0Na1GquQRihNX5G",
+          "colors": [{
+            "value": "colorRed",
+            "amount": amount
+          }]
+        }
+      }),
+      "method": "POST"
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.errors && data.errors.length > 0) {
+        console.error('GraphQL Errors:', data.errors);
+      } else {
+        //console.log(data.data.rouletteBet.payout);
+        payout = data.data.rouletteBet.payout;
+      }
+    })
+    .catch(error => {
+      console.error('Fetch Error:', error);
+      payout = null
+    });
+  }
+
+// Sleep function using Promises
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+  
+  
+  // Handle keyboard interrupt (Ctrl + C)
+  process.on('SIGINT', () => {
+    console.log('Interrupt signal received. Exiting...');
+    running = false; // Set flag to false to exit the loop
+  });
+  
+  // Function that includes the delay and loop
+  async function performAction() {
+    let amount = 0.001; // Initial bet amount
+
+    while (running) { // Loop runs while running is true
+        amount = 0.001
+        console.log('Current payout:', payout);
+        
+        // Reset amount if a win occurred (payout != 0)
+        if (payout != 0) {
+            amount = 0.001;
+        }
+
+        // Place the initial bet
+        await Plata(amount);
+
+        // Martingale loop: If the payout is 0 (loss), double the amount and bet again
+        while (payout === 0 && running) { // Continue until a win occurs or the loop is stopped
+            amount *= 2;
+            console.log('Lost! New bet amount:', amount);
+            if (amount >= 4){
+
+                amount = 0.001
+            }
+            await sleep(1000); // Sleep for 1000 milliseconds (1 second) before retrying
+            await Plata(amount); // Place the next bet with the new amount
+        }
+
+        // Sleep between loop iterations (e.g., for a cooldown period)
+        await sleep(1000); // Sleep for 1000 milliseconds (1 second) between iterations
+    }
+
+    console.log('Loop has been stopped.');
+}
+
+// Call the async function
+performAction();

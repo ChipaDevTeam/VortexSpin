@@ -1,0 +1,28 @@
+{
+  "name": "vortexspin",
+  "version": "1.0.0",
+  "description": "VortexSpin — A high-performance Martingale roulette bot for Stake.com",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [
+    "stake",
+    "roulette",
+    "bot",
+    "martingale",
+    "crypto",
+    "gambling"
+  ],
+  "author": "Chipa",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "dotenv": "^16.4.5"
+  }
+}
